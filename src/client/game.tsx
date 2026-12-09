@@ -1,6 +1,8 @@
 import './index.css';
 
+import { canRunAsUser } from '@devvit/web/client';
 import { StrictMode, useEffect, useRef, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MAX_DOMINOES, platformIndexAt, shareText } from '../shared/track';
 import { useGame } from './hooks/useGame';
@@ -47,6 +49,7 @@ export const App = () => {
   const game = useGame();
   const [replayInput, setReplayInput] = useState('');
   const [shareState, setShareState] = useState<'idle' | 'posting' | 'posted' | 'copied'>('idle');
+  const [shareNote, setShareNote] = useState<string | null>(null);
   const [showCoach, setShowCoach] = useState(() => {
     try {
       return localStorage.getItem('bellfall:howto-seen') !== '1';
@@ -126,12 +129,23 @@ export const App = () => {
     }
   };
 
-  const postShareText = async (): Promise<void> => {
+  const postShareText = async (event: ReactMouseEvent<HTMLButtonElement>): Promise<void> => {
     if (game.localMode) {
       await copyShareText();
       return;
     }
     setShareState('posting');
+    setShareNote(null);
+    // Reddit shows the "post as you" consent prompt only from a trusted
+    // gesture, so gate the share here before the server call. Denied,
+    // revoked, or unavailable → fall back to clipboard sharing.
+    const allowed = await canRunAsUser(event.nativeEvent).catch((): boolean => false);
+    if (!allowed) {
+      setShareState('idle');
+      setShareNote('Posting as you needs your permission on Reddit — copy the code above and paste it in the comments.');
+      await copyShareText();
+      return;
+    }
     try {
       const res = await fetch('/api/share-comment', { method: 'POST' });
       const data: { alreadyShared?: boolean } = await res.json().catch(() => ({}));
@@ -140,6 +154,7 @@ export const App = () => {
       void data;
     } catch {
       setShareState('idle');
+      setShareNote('Could not post the comment — copy the code above and paste it in the comments.');
       await copyShareText();
     }
   };
@@ -469,7 +484,7 @@ export const App = () => {
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => void postShareText()}
+                  onClick={(event) => void postShareText(event)}
                   disabled={shareState === 'posting' || shareState === 'posted'}
                   className="h-10 rounded-full bg-[#f2b33d] px-3 text-xs font-bold text-[#2a1a3e] transition-transform active:scale-95 disabled:opacity-70"
                 >
@@ -487,7 +502,7 @@ export const App = () => {
             <p className="text-center text-[11px] text-gray-600 dark:text-gray-300">
               {shareState === 'posted'
                 ? 'Your code is in the comments — anyone can watch and beat your chain.'
-                : 'Post your code to the comments — anyone can watch and beat your chain.'}
+                : shareNote ?? 'Post your code to the comments — anyone can watch and beat your chain.'}
               {game.tomorrow ? ` Tomorrow: ${game.tomorrow.name}.` : ''}
             </p>
 
