@@ -4,6 +4,16 @@
 
 Bellfall is a daily domino chain-reaction game that lives inside a Reddit post, built with Devvit Web for Reddit's Game of the Day Hackathon.
 
+## Play it
+
+- **Today's track:** https://www.reddit.com/r/bellfall/ (new post daily at 00:05 UTC)
+- **Demo thread:** https://www.reddit.com/r/bellfall_dev/
+- **Hackathon entry:** https://devpost.com/software/bellfall
+- **60-second video:** https://www.youtube.com/watch?v=XYvvJmVQ8k8
+
+![Bellfall splash](docs/splash.png)
+![A locked chain: 925/1000](docs/result.jpg)
+
 Every day at 00:05 UTC a new track appears: 3–5 dusk platforms with gaps, a starter domino, a ball resting mid-track, and a golden bell at the far end. You place exactly five dominoes — tap a platform to place, drag to move, tap a domino to flip its fall direction — then press **Topple!** and watch the chain reaction: dominoes trigger each other, strike the ball rolling across gaps, and (if your chain is true) ring the bell.
 
 ## How scoring works
@@ -35,4 +45,4 @@ Tracks are generated from the date seed with a weekly rhythm (gentle Mondays, cr
 - `npm run test:unit` — simulation determinism, 365-day solvability sweep, scoring calibration, replay codes, validation
 - `npm run preview:local` — local preview build on http://localhost:5199/game.html
 
-The app is uploaded privately for the hackathon and is **not published**.
+The app runs as a private Devvit upload for the hackathon (per the organizers' guidance not to publish during judging); the subreddits above are public and playable.
